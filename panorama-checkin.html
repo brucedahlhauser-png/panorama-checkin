@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panorama Strength & Conditioning — Check In</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0D2B55;
+    --columbia:#6BAED6;
+    --columbia-light:#C6DDEF;
+    --columbia-pale:#EAF3FB;
+    --gray:#8A9BAD;
+    --gray-light:#D6DEE6;
+    --gray-pale:#F2F5F8;
+    --success:#1A7A4A;
+    --success-light:#D4EDDA;
+  }
+  html,body{height:100%;width:100%}
+  body{font-family:'Barlow',sans-serif;background:var(--gray-pale);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+  .phone-frame{width:100%;max-width:420px;margin:0 auto}
+  .app-shell{background:#fff;border-radius:28px;overflow:hidden;border:1.5px solid var(--gray-light);min-height:680px;display:flex;flex-direction:column;position:relative}
+
+  .header{background:var(--navy);padding:2rem 1.5rem 1.5rem;text-align:center;position:relative}
+  .header-logo{width:56px;height:56px;background:var(--columbia);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:var(--navy);letter-spacing:-0.5px}
+  .header h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#fff;letter-spacing:1px;text-transform:uppercase;line-height:1.1}
+  .header p{font-size:12px;color:var(--columbia-light);font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+  .live-time{position:absolute;top:1.25rem;right:1.25rem;font-size:11px;color:var(--columbia);font-weight:600;letter-spacing:0.5px;font-family:'Barlow Condensed',sans-serif}
+  .settings-btn{position:absolute;top:1.25rem;left:1.25rem;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);padding:4px}
+  .settings-btn i{font-size:20px}
+  .settings-btn:hover{color:#fff}
+
+  .status-banner{padding:8px 14px;font-size:11px;font-weight:600;letter-spacing:0.5px;text-align:center;display:none}
+  .status-banner.sending{background:#FFF7E6;color:#854F0B;display:block}
+  .status-banner.sent{background:var(--success-light);color:var(--success);display:block}
+  .status-banner.error{background:#FCEBEB;color:#A32D2D;display:block}
+
+  .content{flex:1;display:flex;flex-direction:column;padding:1.75rem 1.5rem}
+
+  .workout-badge{background:var(--columbia-pale);border:1px solid var(--columbia-light);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px}
+  .workout-icon{width:40px;height:40px;background:var(--columbia);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .workout-icon i{font-size:20px;color:var(--navy)}
+  .workout-label{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:1px}
+  .workout-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:var(--navy);line-height:1.2}
+
+  .form-label{font-size:12px;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:block}
+  .name-input{width:100%;border:2px solid var(--gray-light);border-radius:12px;padding:14px 16px;font-size:20px;font-family:'Barlow Condensed',sans-serif;font-weight:600;color:var(--navy);letter-spacing:0.5px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;background:#fff;margin-bottom:1.5rem}
+  .name-input::placeholder{color:var(--gray-light);font-weight:400}
+  .name-input:focus{border-color:var(--columbia);box-shadow:0 0 0 3px rgba(107,174,214,0.18)}
+  .name-input.invalid{border-color:#E24B4A;box-shadow:0 0 0 3px rgba(226,75,74,0.12)}
+  .error-msg{font-size:12px;color:#A32D2D;margin-top:-1rem;margin-bottom:1rem;padding-left:4px;display:none}
+
+  .checkin-btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:14px;padding:16px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background 0.15s,transform 0.1s;margin-bottom:1rem}
+  .checkin-btn:hover{background:#1a3e6e}
+  .checkin-btn:active{transform:scale(0.98)}
+  .checkin-btn:disabled{background:var(--gray-light);cursor:not-allowed;color:var(--gray)}
+
+  .counter-strip{display:flex;gap:10px;margin-top:auto;padding-top:1.5rem;border-top:1px solid var(--gray-light)}
+  .counter-card{flex:1;background:var(--gray-pale);border-radius:10px;padding:10px;text-align:center}
+  .counter-num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;color:var(--navy)}
+  .counter-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-top:2px}
+
+  .success-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:2rem}
+  .success-circle{width:96px;height:96px;background:var(--success-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem}
+  .success-circle i{font-size:48px;color:var(--success)}
+  .success-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;color:var(--navy);line-height:1.1;margin-bottom:6px}
+  .success-msg{font-size:14px;color:var(--gray);margin-bottom:1.5rem;font-weight:500}
+  .success-time{font-size:12px;color:var(--columbia);font-weight:600;letter-spacing:0.5px;background:var(--columbia-pale);border-radius:8px;padding:6px 14px;display:inline-block;margin-bottom:2rem}
+  .reset-btn{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:12px;padding:12px 32px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background 0.15s}
+  .reset-btn:hover{background:var(--columbia-pale)}
+
+  .recent-section{margin-top:1.25rem}
+  .recent-label{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .recent-list{display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto}
+  .recent-item{display:flex;align-items:center;gap:8px;background:var(--gray-pale);border-radius:8px;padding:7px 10px;animation:fadeIn 0.3s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .recent-avatar{width:28px;height:28px;border-radius:50%;background:var(--columbia);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;color:var(--navy);flex-shrink:0}
+  .recent-name{font-size:13px;font-weight:600;color:var(--navy);flex:1}
+  .recent-time{font-size:11px;color:var(--gray)}
+
+  .config-overlay{display:none;position:absolute;inset:0;background:rgba(13,43,85,0.97);z-index:100;flex-direction:column;padding:1.5rem;border-radius:28px;overflow-y:auto}
+  .config-overlay.open{display:flex}
+  .config-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .config-sub{font-size:12px;color:var(--columbia-light);margin-bottom:1.5rem;line-height:1.6}
+  .config-label{font-size:11px;font-weight:600;color:var(--columbia-light);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block}
+  .config-input{width:100%;border:1.5px solid rgba(107,174,214,0.4);background:rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;font-size:14px;font-family:'Barlow',sans-serif;color:#fff;outline:none;margin-bottom:1.25rem;transition:border-color 0.2s}
+  .config-input::placeholder{color:rgba(255,255,255,0.3)}
+  .config-input:focus{border-color:var(--columbia)}
+  .config-save{width:100%;background:var(--columbia);color:var(--navy);border:none;border-radius:12px;padding:14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;margin-top:0.5rem}
+  .config-save:hover{background:#89c4e1}
+  .config-note{font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;margin-top:1rem}
+  .config-close{background:none;border:1.5px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);border-radius:10px;padding:10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:0.75rem}
+  .config-close:hover{border-color:rgba(255,255,255,0.5);color:#fff}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="app-shell">
+
+    <!-- Settings overlay -->
+    <div class="config-overlay" id="configOverlay">
+      <div class="config-title">Connect Google Sheets</div>
+      <div class="config-sub">Paste your Google Apps Script web app URL to log every check-in to your shared spreadsheet automatically.</div>
+
+      <label class="config-label">Apps Script Web App URL</label>
+      <input class="config-input" id="configUrl" placeholder="https://script.google.com/macros/s/..." />
+
+      <label class="config-label">Session / Workout Label</label>
+      <input class="config-input" id="configSession" placeholder="e.g. Morning Lift – Week 3" />
+
+      <label class="config-label">Program / Coach Name</label>
+      <input class="config-input" id="configCoach" placeholder="e.g. Coach Miller" />
+
+      <button class="config-save" onclick="saveConfig()">Save & Go Live</button>
+      <button class="config-close" onclick="closeConfig()">Cancel</button>
+      <div class="config-note">Settings are saved in this browser only. Update the session label before each new workout block.</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <button class="settings-btn" onclick="openConfig()" aria-label="Open settings">
+        <i class="ti ti-settings" aria-hidden="true"></i>
+      </button>
+      <div class="live-time" id="liveTime"></div>
+      <div class="header-logo">PSC</div>
+      <h1>Panorama<br>Strength &amp; Conditioning</h1>
+      <p id="sessionLabel">Morning Lift</p>
+    </div>
+
+    <!-- Status banner -->
+    <div class="status-banner" id="statusBanner"></div>
+
+    <!-- Check-in form -->
+    <div class="content" id="formContent">
+      <div class="workout-badge">
+        <div class="workout-icon"><i class="ti ti-barbell" aria-hidden="true"></i></div>
+        <div class="workout-info">
+          <div class="workout-label">Today's Session</div>
+          <div class="workout-name" id="workoutName">Morning Lift</div>
+        </div>
+      </div>
+
+      <label class="form-label" for="athleteName">Your Full Name</label>
+      <input class="name-input" id="athleteName" type="text" placeholder="First Last"
+             autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="60" />
+      <div class="error-msg" id="errorMsg">Please enter your name before checking in.</div>
+
+      <button class="checkin-btn" onclick="handleCheckin()" id="checkinBtn">
+        <i class="ti ti-login" aria-hidden="true"></i>&nbsp; Check In
+      </button>
+
+      <div class="recent-section" id="recentSection" style="display:none">
+        <div class="recent-label">Checked in today</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+
+      <div class="counter-strip">
+        <div class="counter-card">
+          <div class="counter-num" id="countNum">0</div>
+          <div class="counter-lbl">Athletes In</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-num" id="dateNum"></div>
+          <div class="counter-lbl">Today</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-circle"><i class="ti ti-check" aria-hidden="true"></i></div>
+      <div class="success-name" id="successName"></div>
+      <div class="success-msg">You're checked in. Let's work.</div>
+      <div class="success-time" id="successTime"></div>
+      <button class="reset-btn" onclick="resetForm()">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i>&nbsp; Done
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'psc_config';
+  const LOG_PREFIX  = 'psc_log_';
+  const today = new Date().toISOString().slice(0, 10);
+
+  let cfg = { url: '', session: 'Morning Lift', coach: 'Panorama S&C' };
+  let log = [];
+
+  function load() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (s) cfg = JSON.parse(s);
+      const l = localStorage.getItem(LOG_PREFIX + today);
+      if (l) log = JSON.parse(l);
+    } catch(e) {}
+    applyConfig();
+    renderRecent();
+    updateClock();
+  }
+
+  function applyConfig() {
+    document.getElementById('sessionLabel').textContent = cfg.session || 'Morning Lift';
+    document.getElementById('workoutName').textContent  = cfg.session || 'Morning Lift';
+    document.getElementById('countNum').textContent     = log.length;
+    if (!cfg.url) {
+      showBanner('sending', '⚙  Tap the settings icon to connect Google Sheets');
+    }
+  }
+
+  function openConfig() {
+    document.getElementById('configUrl').value     = cfg.url || '';
+    document.getElementById('configSession').value = cfg.session || '';
+    document.getElementById('configCoach').value   = cfg.coach || '';
+    document.getElementById('configOverlay').classList.add('open');
+  }
+
+  function closeConfig() {
+    document.getElementById('configOverlay').classList.remove('open');
+  }
+
+  function saveConfig() {
+    cfg.url     = document.getElementById('configUrl').value.trim();
+    cfg.session = document.getElementById('configSession').value.trim() || 'Morning Lift';
+    cfg.coach   = document.getElementById('configCoach').value.trim()   || 'Panorama S&C';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    closeConfig();
+    applyConfig();
+    if (cfg.url) {
+      showBanner('sent', '✓ Connected to Google Sheets');
+      setTimeout(() => { document.getElementById('statusBanner').style.display = 'none'; }, 3000);
+    }
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    document.getElementById('dateNum').textContent  = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function showBanner(type, msg) {
+    const b = document.getElementById('statusBanner');
+    b.textContent = msg;
+    b.className = 'status-banner ' + type;
+  }
+
+  async function handleCheckin() {
+    const input = document.getElementById('athleteName');
+    const name  = input.value.trim();
+    if (!name) {
+      input.classList.add('invalid');
+      document.getElementById('errorMsg').style.display = 'block';
+      return;
+    }
+    input.classList.remove('invalid');
+    document.getElementById('errorMsg').style.display = 'none';
+
+    const btn = document.getElementById('checkinBtn');
+    btn.disabled = true;
+
+    const now     = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    const entry = { name, time: timeStr, date: dateStr, session: cfg.session || 'Morning Lift' };
+    log.push(entry);
+    localStorage.setItem(LOG_PREFIX + today, JSON.stringify(log));
+    document.getElementById('countNum').textContent = log.length;
+    renderRecent();
+
+    if (cfg.url) {
+      showBanner('sending', 'Sending to Google Sheets…');
+      try {
+        await fetch(cfg.url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+        showBanner('sent', '✓ Logged to Google Sheets');
+      } catch(e) {
+        showBanner('error', '⚠ Could not reach Sheets — entry saved locally');
+      }
+    }
+
+    document.getElementById('successName').textContent = name;
+    document.getElementById('successTime').textContent = timeStr + ' · ' + (cfg.session || 'Morning Lift');
+    document.getElementById('formContent').style.display  = 'none';
+    document.getElementById('successScreen').style.display = 'flex';
+
+    setTimeout(() => { document.getElementById('statusBanner').style.display = 'none'; }, 3000);
+    btn.disabled = false;
+  }
+
+  function resetForm() {
+    document.getElementById('athleteName').value = '';
+    document.getElementById('formContent').style.display   = 'flex';
+    document.getElementById('successScreen').style.display = 'none';
+    document.getElementById('athleteName').focus();
+  }
+
+  function renderRecent() {
+    const list    = document.getElementById('recentList');
+    const section = document.getElementById('recentSection');
+    if (!log.length) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    const recent = [...log].reverse().slice(0, 5);
+    list.innerHTML = recent.map(e => `
+      <div class="recent-item">
+        <div class="recent-avatar">${e.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</div>
+        <div class="recent-name">${e.name}</div>
+        <div class="recent-time">${e.time}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('athleteName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleCheckin();
+  });
+  document.getElementById('athleteName').addEventListener('input', () => {
+    document.getElementById('athleteName').classList.remove('invalid');
+    document.getElementById('errorMsg').style.display = 'none';
+  });
+
+  setInterval(updateClock, 1000);
+  load();
+</script>
+</body>
+</html>
